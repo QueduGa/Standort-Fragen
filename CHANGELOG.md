@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.1 – 2026-12-22
+
+PR: @@PR@@
+
+### Behoben
+- `package-lock.json` neu erzeugt: Sie passte nicht zur `package.json` (drei Paketversionen falsch), dadurch brach
+  `npm ci` im Cloudflare-Build ab.
+
 ## 1.0.0 – 2026-12-22
 
 ### Neu
