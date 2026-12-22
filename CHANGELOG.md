@@ -2,7 +2,7 @@
 
 ## 1.0.1 – 2026-12-22
 
-PR: @@PR@@
+PR: https://github.com/QueduGa/Standort-Fragen/pull/1
 
 ### Behoben
 - `package-lock.json` neu erzeugt: Sie passte nicht zur `package.json` (drei Paketversionen falsch), dadurch brach
