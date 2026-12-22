@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Datenaufnahme des Standorts</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#fff,#1f2327);--ink:light-dark(#0b0c0d,#eef1f3);--mute:light-dark(#505860,#9aa3ab);--line:light-dark(#c3cad0,#30363c);--red:#e8251a;--ok:light-dark(#1d7a3e,#4cc27a);--field:light-dark(#f4f6f7,#16191c)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0;font-weight:700}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600;text-decoration:none;font-size:15px}
+button.pri,.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+button.danger{color:var(--red)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input,select,textarea{width:100%;font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--field)}
+textarea{min-height:88px;resize:vertical}
+label{display:block;font-size:14px;font-weight:500;color:var(--mute);margin-bottom:4px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.hint{font-size:13px;color:var(--mute);margin:6px 0 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.err{color:var(--red);font-weight:600;min-height:1.4em;margin:0}
+[hidden]{display:none!important}
+header.top{background:#0b0c0d;color:#fff}
+header.top .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding-block:14px}
+header.top h1{font-size:20px}
+header.top nav{display:flex;gap:6px;flex-wrap:wrap}
+header.top nav button{background:transparent;color:#fff;border-color:#3a4148}
+header.top nav button[aria-current=page]{background:#fff;color:#0b0c0d}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+main{padding:24px 0 48px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px 18px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:600}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600;border:1px solid var(--line)}
+.pill.abgeschlossen{background:var(--ok);color:#fff;border-color:var(--ok)}
+.pill.in_bearbeitung{border-color:var(--red);color:var(--red)}
+.mini{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+.track{flex:1;height:8px;background:var(--line);border-radius:4px;overflow:hidden;min-width:60px}
+.fill{height:100%;width:0;background:var(--red)}
+@media(max-width:700px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Bogen */
+.bhead{background:#0b0c0d;color:#fff;padding:24px 0 20px}
+.bhead h1{font-size:clamp(28px,5vw,44px);margin-bottom:8px}
+.bhead p{margin:0 0 12px;color:#b9c1c8;max-width:70ch}
+.bhead label{color:#b9c1c8}
+.bhead input{background:#1f2327;border-color:#3a4148;color:#fff}
+.bar{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-block:10px}
+.bar .mini{flex:1 1 180px}
+#bStatus{font-size:13px;color:var(--mute);width:100%}
+@media(min-width:1000px){#bStatus{width:auto}}
+section.sec{background:var(--panel);border-radius:10px;margin-bottom:18px;overflow:hidden;border:1px solid var(--line)}
+section.sec>h2{font-size:21px;padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+section.sec>h2 small{font-size:13px;font-weight:500;color:var(--mute)}
+section.sec .grid{padding:18px}
+textarea.auto{min-height:44px;resize:none;overflow:hidden;line-height:1.4}
+.fld{display:flex;flex-direction:column}
+section.sec .grid{align-items:start}
+.notice{font-weight:600;margin:24px 0 8px}
+footer.f{font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.locked .sec textarea{pointer-events:none;opacity:.8}
+.adminbox{margin-bottom:18px;display:grid;gap:14px}
+.link{font-family:ui-monospace,monospace;font-size:13px;overflow-wrap:anywhere;background:var(--field);padding:8px 10px;border-radius:6px;border:1px solid var(--line)}
+dialog{border:0;border-radius:10px;padding:0;background:var(--panel);color:var(--ink);width:min(560px,94vw)}
+dialog::backdrop{background:rgb(0 0 0/.55)}
+dialog form{padding:20px;display:grid;gap:12px;margin:0}
+dialog h2{font-size:22px}
+.center{min-height:70vh;display:grid;place-items:center;padding:16px}
+.center .card{width:min(420px,100%);display:grid;gap:12px}
+</style>
+</head>
+<body>
+
+<div id="vLoading" class="center"><p>Wird geladen…</p></div>
+
+<!-- Anmeldung / Einrichtung -->
+<div id="vLogin" class="center" hidden>
+  <form class="card" id="fLogin">
+    <h1 style="font-size:26px">Standort-Fragen</h1>
+    <p class="hint" id="loginHint" style="margin:0">Anmeldung für FK-Datenschutz</p>
+    <div id="setupFields" hidden>
+      <label for="sName">Name</label><input id="sName" autocomplete="name">
+      <label for="sMail" style="margin-top:12px">E-Mail (für Antworten)</label><input id="sMail" type="email" autocomplete="email">
+    </div>
+    <div><label for="lUser">Benutzername</label><input id="lUser" autocomplete="username" required></div>
+    <div><label for="lPw">Passwort</label><input id="lPw" type="password" autocomplete="current-password" required></div>
+    <p class="err" id="loginErr"></p>
+    <button class="pri" id="loginBtn">Anmelden</button>
+  </form>
+</div>
+
+<!-- Verwaltung -->
+<div id="vAdmin" hidden>
+  <header class="top"><div class="wrap">
+    <h1>Standort-Fragen · Datenaufnahmebögen</h1>
+    <nav><button type="button" data-tab="list">Bögen</button><button type="button" data-tab="users">Benutzer</button><button type="button" id="bLogout">Abmelden</button></nav>
+  </div></header>
+  <main><div class="wrap">
+    <div id="tabList">
+      <form class="card" id="fNew" style="margin-bottom:18px">
+        <h2 style="font-size:20px;margin-bottom:12px">Neuer Bogen</h2>
+        <div class="grid">
+          <div><label for="nFirma">Firma</label><input id="nFirma" required maxlength="200"></div>
+          <div><label for="nNotify">Benachrichtigen bei Abschluss (optional)</label><input id="nNotify" placeholder="name@fk-datenschutz.de"></div>
+          <div style="align-self:end"><button class="pri" style="width:100%">Bogen anlegen</button></div>
+        </div>
+        <p class="err" id="newErr"></p>
+      </form>
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="font-size:20px">Alle Bögen</h2><input id="search" placeholder="Firma suchen…" style="max-width:260px"></div>
+        <table class="stack"><thead><tr><th>Firma</th><th>Status</th><th>Fortschritt</th><th>Geändert</th><th></th></tr></thead><tbody id="listBody"></tbody></table>
+        <p class="hint" id="listEmpty" hidden>Noch keine Bögen angelegt.</p>
+      </div>
+    </div>
+    <div id="tabUsers" hidden>
+      <div class="card" style="margin-bottom:18px">
+        <h2 style="font-size:20px;margin-bottom:8px">Benutzer</h2>
+        <table class="stack"><thead><tr><th>Name</th><th>Benutzername</th><th>E-Mail</th><th>Status</th><th></th></tr></thead><tbody id="userBody"></tbody></table>
+      </div>
+      <form class="card" id="fUser" style="margin-bottom:18px">
+        <h2 style="font-size:20px;margin-bottom:12px">Benutzer anlegen</h2>
+        <div class="grid">
+          <div><label for="uName">Name</label><input id="uName" required></div>
+          <div><label for="uUser">Benutzername</label><input id="uUser" required autocomplete="off"></div>
+          <div><label for="uMail">E-Mail</label><input id="uMail" type="email"></div>
+          <div><label for="uPw">Startpasswort (min. 8 Zeichen)</label><input id="uPw" type="password" autocomplete="new-password" required></div>
+        </div>
+        <p class="err" id="userErr"></p><button class="pri">Anlegen</button>
+      </form>
+      <form class="card" id="fPw">
+        <h2 style="font-size:20px;margin-bottom:12px">Eigenes Passwort ändern</h2>
+        <div class="grid">
+          <div><label for="pCur">Aktuelles Passwort</label><input id="pCur" type="password" autocomplete="current-password" required></div>
+          <div><label for="pNew">Neues Passwort</label><input id="pNew" type="password" autocomplete="new-password" required></div>
+        </div>
+        <p class="err" id="pwErr"></p><button class="pri">Ändern</button>
+      </form>
+    </div>
+  </div></main>
+</div>
+
+<!-- Bogen (Verwaltung und Ausfüll-Link) -->
+<div id="vBogen" hidden>
+  <div class="bhead"><div class="wrap">
+    <div class="row" style="justify-content:space-between"><h1>Datenaufnahme des Standorts</h1><button type="button" id="bBack" hidden style="background:transparent;color:#fff;border-color:#3a4148">← Alle Bögen</button></div>
+    <p id="bIntro">Bitte füllen Sie den Bogen aus. Ihre Angaben werden laufend gespeichert; Sie können jederzeit unterbrechen und über denselben Link weitermachen.</p>
+    <div class="grid" id="headFields"></div>
+  </div></div>
+  <div class="bar"><div class="wrap">
+    <div class="mini"><div class="track"><div class="fill" id="bFill"></div></div><span id="bPct">0 %</span></div>
+    <button type="button" class="pri" id="bSave">Zwischenstand speichern</button>
+    <a class="btn" id="bPdf" href="#">PDF exportieren</a>
+    <button type="button" id="bMail">Per E-Mail senden</button>
+    <span id="bStatus" role="status"></span>
+  </div></div>
+  <main><div class="wrap" id="bWrap">
+    <div class="adminbox" id="adminBox" hidden>
+      <div class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="font-size:18px">Ausfüll-Link für die Firma</h2><span class="pill" id="aStatusPill"></span></div>
+        <p class="link" id="aLink"></p>
+        <div class="row" style="margin-top:8px">
+          <button type="button" id="aCopy">Link kopieren</button>
+          <button type="button" id="aToggle"></button>
+          <button type="button" id="aRenew">Neuen Link erzeugen</button>
+        </div>
+        <p class="hint">Wer den Link kennt, kann den Bogen ohne Anmeldung ansehen und ausfüllen. Ein neuer Link macht den alten ungültig.</p>
+      </div>
+      <div class="card grid">
+        <div><label for="aNotify">Benachrichtigen bei Abschluss</label><input id="aNotify" placeholder="name@fk-datenschutz.de"></div>
+        <div><label for="aStatus">Status</label><select id="aStatus"><option value="offen">Offen</option><option value="in_bearbeitung">In Bearbeitung</option><option value="abgeschlossen">Abgeschlossen</option></select></div>
+        <div style="align-self:end"><button type="button" class="danger" id="aDelete" style="width:100%">Bogen löschen</button></div>
+      </div>
+    </div>
+    <div id="lockMsg" class="card" hidden style="margin-bottom:18px;border-color:var(--ok)"><strong>Dieser Bogen ist abgeschlossen.</strong> <span id="lockTxt">Vielen Dank! Änderungen sind nicht mehr möglich. Das PDF können Sie weiterhin herunterladen.</span></div>
+    <div id="form"></div>
+    <section class="sec"><h2>Sonstige Anmerkungen</h2><div class="grid"><div style="grid-column:1/-1"><label for="anm">Ergänzungen, offene Punkte</label><textarea id="anm" maxlength="5000"></textarea></div></div></section>
+    <p class="notice" id="notice"></p>
+    <footer class="f" id="footer"></footer>
+  </div></main>
+</div>
+
+<div id="vError" class="center" hidden><div class="card"><h1 style="font-size:24px">Nicht verfügbar</h1><p id="errTxt"></p></div></div>
+
+<dialog id="dMail"><form method="dialog" id="fMail">
+  <h2 id="mTitle">Per E-Mail senden</h2>
+  <p class="hint" id="mHint" style="margin:0"></p>
+  <div id="mAdmin">
+    <label for="mTo">Empfänger (mehrere mit Komma)</label><input id="mTo" autocomplete="email">
+    <label for="mSub" style="margin-top:12px">Betreff</label><input id="mSub">
+    <label for="mMsg" style="margin-top:12px">Nachricht</label><textarea id="mMsg"></textarea>
+  </div>
+  <div id="mFirma">
+    <label for="mCopy">Kopie an mich (optional)</label><input id="mCopy" type="email" autocomplete="email" placeholder="ihre.adresse@firma.de">
+  </div>
+  <p class="err" id="mErr"></p>
+  <div class="row"><button type="button" class="pri" id="mSend">Senden</button><button type="button" id="mCancel">Abbrechen</button></div>
+</form></dialog>
+
+<dialog id="dAsk"><form method="dialog">
+  <h2 id="askT"></h2><p id="askP" style="margin:0"></p>
+  <div class="row"><button type="button" class="pri" id="askOk">OK</button><button type="button" id="askNo">Abbrechen</button></div>
+</form></dialog>
+
+<script>
+{
+const FORM = /*FIELDS*/null;
+const BASE = "/standort-fragen";
+const $ = (i) => document.getElementById(i);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const fmt = (ms) => ms ? new Date(ms).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" }) : "–";
+const STATUS = { offen: "Offen", in_bearbeitung: "In Bearbeitung", abgeschlossen: "Abgeschlossen" };
+const views = ["vLoading", "vLogin", "vAdmin", "vBogen", "vError"];
+const show = (v) => views.forEach((x) => ($(x).hidden = x !== v));
+
+async function api(path, opts = {}) {
+  const res = await fetch(BASE + "/api" + path, {
+    method: opts.method || "GET",
+    headers: opts.body !== undefined ? { "content-type": "application/json" } : {},
+    body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+    credentials: "same-origin",
+  });
+  let data = {};
+  try { data = await res.json(); } catch {}
+  if (!res.ok) { const e = new Error(data.error || "Fehler " + res.status); e.status = res.status; e.data = data; throw e; }
+  return data;
+}
+
+function ask(t, p) {
+  return new Promise((r) => {
+    const d = $("dAsk"); $("askT").textContent = t; $("askP").textContent = p;
+    const done = (x) => { d.close(); r(x); };
+    $("askOk").onclick = () => done(true); $("askNo").onclick = () => done(false);
+    d.showModal();
+  });
+}
+
+/* ================= Bogen-Formular ================= */
+const ALL = [...FORM.head.map((h) => h[0]), ...FORM.sections.flatMap((s) => s.fields.map(([id]) => id)), "anm"];
+const MAIN = FORM.sections.flatMap((s) => s.fields.map((f) => f[0]));
+
+$("headFields").innerHTML = FORM.head.map(([id, l]) => `<div><label for="${id}">${esc(l)}</label><input id="${id}" ${id === "datum" ? 'type="date"' : id === "zeit" ? 'type="time"' : 'maxlength="200"'}></div>`).join("");
+$("form").innerHTML = FORM.sections.map((s, si) => `<section class="sec"><h2>${esc(s.title)}<small id="cnt${si}"></small></h2>` +
+  `<div class="grid">${s.fields.map(([id, l]) => `<div class="fld"><label for="${id}">${esc(l)}</label><textarea id="${id}" class="auto" rows="1" maxlength="2000"></textarea></div>`).join("")}</div>` +
+  `</section>`).join("");
+// Freitextfelder wachsen mit dem Inhalt
+const grow = (e) => { e.style.height = "auto"; e.style.height = e.scrollHeight + 2 + "px"; };
+const growAll = () => document.querySelectorAll("textarea.auto").forEach(grow);
+addEventListener("resize", growAll);
+$("notice").textContent = FORM.notice;
+$("footer").textContent = FORM.footer;
+
+const B = { mode: null, key: null, bogen: null, base: null, dirty: false, saving: false, timer: null };
+const collect = () => Object.fromEntries(ALL.map((i) => [i, $(i).value]));
+const apply = (d) => { ALL.forEach((i) => ($(i).value = d?.[i] ?? "")); paint(); requestAnimationFrame(growAll); };
+const bStatus = (t) => ($("bStatus").textContent = t);
+const draftKey = () => "sf-draft-" + B.key;
+
+function paint() {
+  let done = 0;
+  FORM.sections.forEach((s, si) => {
+    const n = s.fields.filter(([id]) => $(id).value.trim()).length; done += n;
+    $("cnt" + si).textContent = `${n}/${s.fields.length}`;
+  });
+  const p = Math.round((done / MAIN.length) * 100);
+  $("bFill").style.width = p + "%"; $("bPct").textContent = p + " %";
+}
+
+function setLocked() {
+  const locked = B.mode === "firma" && B.bogen.status === "abgeschlossen";
+  $("bWrap").classList.toggle("locked", locked);
+  document.querySelector(".bhead").classList.toggle("locked", locked);
+  ALL.forEach((i) => ($(i).disabled = locked));
+  $("lockMsg").hidden = !locked;
+  $("bSave").hidden = locked;
+  $("bMail").hidden = locked;
+}
+
+function bogenPath() { return B.mode === "firma" ? "/b/" + B.key : "/boegen/" + B.key; }
+
+async function openBogen(mode, key) {
+  B.mode = mode; B.key = key; B.dirty = false;
+  show("vLoading");
+  let res;
+  try { res = await api(mode === "firma" ? "/b/" + key : "/boegen/" + key); }
+  catch (e) {
+    if (mode === "admin" && e.status === 401) return boot();
+    $("errTxt").textContent = e.message; show("vError"); return;
+  }
+  B.bogen = res.bogen; B.base = res.bogen.updated_at;
+  let data = res.bogen.data;
+  // Lokaler Entwurf, falls zuletzt nicht gespeichert werden konnte
+  try {
+    const d = JSON.parse(localStorage.getItem(draftKey()) || "null");
+    if (d && d.base === B.base && d.data && res.bogen.status !== "abgeschlossen") { data = d.data; B.dirty = true; }
+    else localStorage.removeItem(draftKey());
+  } catch {}
+  apply(data);
+  $("bPdf").href = BASE + "/api" + bogenPath() + "/pdf";
+  $("bBack").hidden = mode !== "admin";
+  $("bIntro").hidden = mode === "admin";
+  $("adminBox").hidden = mode !== "admin";
+  $("bMail").textContent = mode === "admin" ? "Per E-Mail senden" : "Abschließen & senden";
+  if (mode === "admin") paintAdminBox();
+  setLocked();
+  bStatus(B.dirty ? "Nicht gespeicherter Entwurf aus diesem Browser wiederhergestellt" : "Zuletzt gespeichert: " + fmt(B.base));
+  show("vBogen");
+  if (B.dirty) scheduleSave();
+}
+
+function paintAdminBox() {
+  const b = B.bogen;
+  $("aLink").textContent = location.origin + BASE + "/b/" + b.token;
+  $("aToggle").textContent = b.link_active ? "Link deaktivieren" : "Link aktivieren";
+  $("aLink").style.textDecoration = b.link_active ? "" : "line-through";
+  $("aNotify").value = b.notify_email || "";
+  $("aStatus").value = b.status;
+  $("aStatusPill").textContent = STATUS[b.status]; $("aStatusPill").className = "pill " + b.status;
+}
+
+function scheduleSave() { clearTimeout(B.timer); B.timer = setTimeout(() => save(false), 2500); }
+
+async function save(manual) {
+  clearTimeout(B.timer);
+  if (B.saving) { B.again = true; return; }
+  if (!B.dirty && !manual) return;
+  B.saving = true; bStatus("Speichere…");
+  const data = collect();
+  try {
+    const res = await api(bogenPath(), { method: "PUT", body: { data, base: B.base } });
+    B.bogen = { ...B.bogen, ...res.bogen }; B.base = res.bogen.updated_at;
+    if (JSON.stringify(collect()) === JSON.stringify(data)) { B.dirty = false; try { localStorage.removeItem(draftKey()); } catch {} }
+    bStatus("Gespeichert: " + fmt(B.base));
+    if (B.mode === "admin") paintAdminBox();
+  } catch (e) {
+    if (e.data?.conflict) {
+      bStatus("Konflikt: an anderer Stelle geändert");
+      if (await ask("Bogen wurde geändert", "Der Bogen wurde inzwischen an anderer Stelle bearbeitet. Neu laden? Ihre letzten Eingaben bleiben dabei nicht erhalten.")) {
+        try { localStorage.removeItem(draftKey()); } catch {}
+        B.saving = false; return openBogen(B.mode, B.key);
+      }
+    } else bStatus("Nicht gespeichert (" + e.message + ") – Entwurf bleibt in diesem Browser, neuer Versuch folgt");
+    if (!e.data?.conflict && e.status !== 409) setTimeout(() => B.dirty && save(false), 15000);
+  }
+  B.saving = false;
+  if (B.again) { B.again = false; if (B.dirty) save(false); }
+}
+
+document.addEventListener("input", (e) => {
+  if (!ALL.includes(e.target.id) || $("vBogen").hidden) return;
+  if (e.target.classList.contains("auto")) grow(e.target);
+  B.dirty = true; paint(); bStatus("Ungespeicherte Änderungen…");
+  try { localStorage.setItem(draftKey(), JSON.stringify({ base: B.base, data: collect() })); } catch {}
+  scheduleSave();
+});
+addEventListener("beforeunload", (e) => { if (B.dirty && !$("vBogen").hidden) e.preventDefault(); });
+$("bSave").onclick = () => save(true);
+$("bPdf").onclick = async (e) => { if (B.dirty) { e.preventDefault(); await save(true); if (!B.dirty) location.href = $("bPdf").href; } };
+
+/* E-Mail */
+let mailInfo = { mail: false };
+$("bMail").onclick = async () => {
+  if (B.dirty) await save(true);
+  const admin = B.mode === "admin";
+  $("mAdmin").hidden = !admin; $("mFirma").hidden = admin; $("mErr").textContent = "";
+  $("mTitle").textContent = admin ? "Per E-Mail senden" : "Bogen abschließen und senden";
+  $("mSend").textContent = admin ? "Senden" : "Abschließen & senden";
+  if (admin) {
+    $("mSub").value = "Datenaufnahme des Standorts – " + ($("firma").value || B.bogen.firma);
+    $("mMsg").value ||= "Guten Tag,\n\nanbei der Datenaufnahmebogen zum Standort als PDF.\n\nMit freundlichen Grüßen";
+    $("mHint").textContent = mailInfo.mail ? "Die E-Mail geht mit dem PDF als Anhang direkt vom Server raus." : "Der E-Mail-Versand ist auf dem Server noch nicht eingerichtet.";
+  } else {
+    $("mHint").textContent = "Ihre Angaben werden gespeichert und an FK-Datenschutz übermittelt, das PDF geht als Anhang mit. Danach sind keine Änderungen mehr möglich.";
+  }
+  $("dMail").showModal();
+};
+$("mCancel").onclick = () => $("dMail").close();
+$("mSend").onclick = async () => {
+  $("mSend").disabled = true; $("mErr").textContent = "";
+  try {
+    if (B.mode === "admin") {
+      const r = await api(bogenPath() + "/mail", { method: "POST", body: { to: $("mTo").value, subject: $("mSub").value, message: $("mMsg").value } });
+      $("dMail").close(); bStatus("E-Mail gesendet an " + r.to.join(", "));
+    } else {
+      const r = await api(bogenPath() + "/submit", { method: "POST", body: { data: collect(), copy_to: $("mCopy").value } });
+      B.bogen = { ...B.bogen, ...r.bogen }; B.base = r.bogen.updated_at; B.dirty = false;
+      try { localStorage.removeItem(draftKey()); } catch {}
+      $("dMail").close(); setLocked();
+      $("lockTxt").textContent = r.mail.sent ? "Vielen Dank! Ihre Angaben wurden übermittelt. Das PDF können Sie weiterhin herunterladen." : "Ihre Angaben sind gespeichert und abgeschlossen. Hinweis: " + r.mail.reason;
+      bStatus("Abgeschlossen: " + fmt(r.bogen.submitted_at));
+    }
+  } catch (e) { $("mErr").textContent = e.message; }
+  $("mSend").disabled = false;
+};
+
+/* Verwaltungs-Box im Bogen */
+$("bBack").onclick = async () => { if (B.dirty) await save(true); location.hash = ""; };
+$("aCopy").onclick = async () => { try { await navigator.clipboard.writeText($("aLink").textContent); $("aCopy").textContent = "Kopiert ✓"; } catch { $("aCopy").textContent = "Bitte manuell kopieren"; } setTimeout(() => ($("aCopy").textContent = "Link kopieren"), 2000); };
+async function adminAct(path, body) {
+  try { const r = await api(bogenPath() + path, { method: "POST", body }); B.bogen = { ...B.bogen, ...r.bogen }; B.base = r.bogen.updated_at; paintAdminBox(); bStatus("Geändert"); }
+  catch (e) { bStatus(e.message); }
+}
+$("aToggle").onclick = () => adminAct("/link", { action: B.bogen.link_active ? "disable" : "enable" });
+$("aRenew").onclick = async () => { if (await ask("Neuer Link", "Der bisherige Link wird sofort ungültig. Fortfahren?")) adminAct("/link", { action: "renew" }); };
+$("aStatus").onchange = () => adminAct("/status", { status: $("aStatus").value });
+$("aNotify").onchange = async () => {
+  try { const r = await api(bogenPath(), { method: "PUT", body: { notify_email: $("aNotify").value, base: B.base } }); B.bogen = { ...B.bogen, ...r.bogen }; B.base = r.bogen.updated_at; bStatus("Benachrichtigung gespeichert"); }
+  catch (e) { bStatus(e.message); }
+};
+$("aDelete").onclick = async () => {
+  if (!(await ask("Bogen löschen", `Den Bogen „${B.bogen.firma}“ endgültig löschen? Das kann nicht rückgängig gemacht werden.`))) return;
+  try { await api(bogenPath(), { method: "DELETE" }); B.dirty = false; location.hash = ""; } catch (e) { bStatus(e.message); }
+};
+
+/* ================= Verwaltung ================= */
+let boegen = [];
+function tab(t) {
+  document.querySelectorAll("[data-tab]").forEach((b) => b.setAttribute("aria-current", b.dataset.tab === t ? "page" : "false"));
+  $("tabList").hidden = t !== "list"; $("tabUsers").hidden = t !== "users";
+  if (t === "users") loadUsers();
+}
+document.querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => tab(b.dataset.tab)));
+
+function renderList() {
+  const q = $("search").value.trim().toLowerCase();
+  const rows = boegen.filter((b) => !q || b.firma.toLowerCase().includes(q));
+  $("listEmpty").hidden = boegen.length > 0;
+  $("listBody").innerHTML = rows.map((b) => `<tr>
+    <td><strong>${esc(b.firma)}</strong>${b.link_active ? "" : ' <span class="hint">(Link aus)</span>'}</td>
+    <td><span class="pill ${esc(b.status)}">${esc(STATUS[b.status])}</span></td>
+    <td><div class="mini"><div class="track"><div class="fill" style="width:${Number(b.progress) || 0}%"></div></div>${Number(b.progress) || 0} %</div></td>
+    <td>${esc(fmt(b.updated_at))}</td>
+    <td><a class="btn" href="#bogen-${Number(b.id)}">Öffnen</a></td></tr>`).join("");
+}
+$("search").oninput = renderList;
+
+async function loadList() {
+  try { boegen = (await api("/boegen")).boegen; renderList(); } catch (e) { if (e.status === 401) boot(); }
+}
+
+$("fNew").onsubmit = async (e) => {
+  e.preventDefault(); $("newErr").textContent = "";
+  try { const r = await api("/boegen", { method: "POST", body: { firma: $("nFirma").value, notify_email: $("nNotify").value } }); $("fNew").reset(); location.hash = "bogen-" + r.bogen.id; }
+  catch (err) { $("newErr").textContent = err.message; }
+};
+
+async function loadUsers() {
+  try {
+    const { users } = await api("/users");
+    $("userBody").innerHTML = users.map((u) => `<tr><td>${esc(u.name)}</td><td>${esc(u.username)}</td><td>${esc(u.email || "–")}</td><td>${u.active ? "Aktiv" : "Deaktiviert"}</td>
+      <td><button type="button" data-u="${Number(u.id)}" data-a="${u.active ? 0 : 1}">${u.active ? "Deaktivieren" : "Aktivieren"}</button></td></tr>`).join("");
+    $("userBody").querySelectorAll("button").forEach((b) => (b.onclick = async () => {
+      try { await api("/users/" + b.dataset.u, { method: "PUT", body: { active: b.dataset.a === "1" } }); loadUsers(); } catch (e) { $("userErr").textContent = e.message; }
+    }));
+  } catch (e) { $("userErr").textContent = e.message; }
+}
+$("fUser").onsubmit = async (e) => {
+  e.preventDefault(); $("userErr").textContent = "";
+  try { await api("/users", { method: "POST", body: { name: $("uName").value, username: $("uUser").value, email: $("uMail").value, password: $("uPw").value } }); $("fUser").reset(); loadUsers(); }
+  catch (err) { $("userErr").textContent = err.message; }
+};
+$("fPw").onsubmit = async (e) => {
+  e.preventDefault(); $("pwErr").textContent = "";
+  try { await api("/password", { method: "POST", body: { current: $("pCur").value, password: $("pNew").value } }); $("fPw").reset(); $("pwErr").textContent = "Passwort geändert."; }
+  catch (err) { $("pwErr").textContent = err.message; }
+};
+$("bLogout").onclick = async () => { await api("/logout", { method: "POST", body: {} }).catch(() => {}); boot(); };
+
+/* Anmeldung */
+let needsSetup = false;
+$("fLogin").onsubmit = async (e) => {
+  e.preventDefault(); $("loginErr").textContent = ""; $("loginBtn").disabled = true;
+  try {
+    const body = { username: $("lUser").value, password: $("lPw").value };
+    if (needsSetup) Object.assign(body, { name: $("sName").value, email: $("sMail").value });
+    await api(needsSetup ? "/setup" : "/login", { method: "POST", body });
+    $("lPw").value = ""; route();
+  } catch (err) { $("loginErr").textContent = err.message; }
+  $("loginBtn").disabled = false;
+};
+
+/* Routing */
+async function route() {
+  const m = location.hash.match(/^#bogen-(\d+)$/);
+  if (m) return openBogen("admin", m[1]);
+  show("vAdmin"); tab("list"); loadList();
+}
+async function boot() {
+  const t = location.pathname.match(/^\/standort-fragen\/b\/([0-9a-f]{64})\/?$/);
+  if (t) return openBogen("firma", t[1]);
+  show("vLoading");
+  try {
+    const s = await api("/status");
+    mailInfo = s;
+    if (s.user) return route();
+    needsSetup = s.needsSetup;
+    $("setupFields").hidden = !needsSetup;
+    $("loginHint").textContent = needsSetup ? "Ersteinrichtung: Lege das erste Administrator-Konto an." : "Anmeldung für FK-Datenschutz";
+    $("loginBtn").textContent = needsSetup ? "Konto anlegen" : "Anmelden";
+    $("lPw").autocomplete = needsSetup ? "new-password" : "current-password";
+    show("vLogin");
+  } catch (e) { $("errTxt").textContent = e.message; show("vError"); }
+}
+addEventListener("hashchange", async () => {
+  if (location.pathname.includes("/b/")) return;
+  if (B.dirty && !$("vBogen").hidden) await save(true);
+  route();
+});
+boot();
+}
+</script>
+</body>
+</html>
